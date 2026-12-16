@@ -847,7 +847,11 @@
           "ps256": true,
           "ps384": true,
           "ps512": true,
-          "eddsa": true
+          "eddsa": true,
+          "ed448": true,
+          "ml-dsa-44": true,
+          "ml-dsa-65": true,
+          "ml-dsa-87": true
         },
         "authorUrl": "https://github.com/greyblake",
         "authorName": "Sergey Potapov",
