@@ -3569,7 +3569,7 @@
           "ps384": true,
           "ps512": true,
           "eddsa": true,
-          "ed25519": true,
+          "ed25519": false,
           "ed448": false,
           "ml-dsa-44": true,
           "ml-dsa-65": true,
