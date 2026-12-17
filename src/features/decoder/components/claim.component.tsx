@@ -7,6 +7,7 @@ import {
 } from "@/features/common/services/utils";
 import { clsx } from "clsx";
 import { ClaimDescriptionVisibilityValues } from "@/features/common/values/claim-description-visibility.values";
+import { useClientValue } from "@/features/common/hooks/use-client-value";
 
 const warningMessages: Record<string, string> = {
   time: "This value must be of type [`NumericDate`](https://datatracker.ietf.org/doc/html/rfc7519#section-2), representing seconds.",
@@ -34,17 +35,22 @@ export const ClaimComponent: React.FC<ClaimComponentProps> = ({
   let infoMessage: string | null = null;
   let canRenderAsCode = false;
 
-  if (
+  const isTimeClaim =
     field === "iat" ||
     field === "exp" ||
     field === "updated_at" ||
     field === "auth_time" ||
-    field === "nbf"
-  ) {
-    const iatProcessResult = getTimeClaimProcessedValue(value);
+    field === "nbf";
+  const localTime = useClientValue(() => {
+    if (!isTimeClaim) return null;
 
-    if (iatProcessResult.isOk()) {
-      processedValue = `${value} (${iatProcessResult.value})`;
+    const result = getTimeClaimProcessedValue(value);
+    return result.isOk() ? result.value : null;
+  }, null);
+
+  if (isTimeClaim) {
+    if (localTime !== null) {
+      processedValue = `${value} (${localTime})`;
     }
 
     infoMessage = infoMessages["time"];
