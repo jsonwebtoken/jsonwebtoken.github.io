@@ -32,13 +32,11 @@ export const JwtInputComponent: React.FC<JwtInputComponentProps> = ({
   languageCode,
   dictionary,
 }) => {
-  const [autoFocusEnabled, setAutofocusEnabled] = useState<boolean | undefined>(
-    undefined
-  );
   const storedAutofocus = useClientValue<boolean | undefined>(
     getStoredAutofocus,
     undefined
   );
+  const [autoFocusEnabled, setAutofocusEnabled] = useState(storedAutofocus);
   const [syncedAutofocus, setSyncedAutofocus] = useState(storedAutofocus);
 
   if (storedAutofocus !== syncedAutofocus) {
@@ -83,7 +81,7 @@ export const JwtInputComponent: React.FC<JwtInputComponentProps> = ({
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span className={styles.headline}>{dictionary.headline}</span>
         <CheckboxComponent
-          isSelected={autoFocusEnabled}
+          isSelected={autoFocusEnabled ?? false}
           onChange={(e) => handleCheckboxChange(e)}
         >
           <span className={styles.checkbox__label}>{dictionary.autoFocusLabel}</span>
