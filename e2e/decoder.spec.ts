@@ -106,6 +106,41 @@ test.describe("Can interact with JWT Decoder JWT editor", () => {
   });
 });
 
+test.describe("Persisted payload Claims Breakdown", () => {
+  test.use({ timezoneId: "Pacific/Kiritimati" });
+
+  test("reloads without a hydration error and shows the browser's local time", async ({
+    page,
+  }) => {
+    const hydrationErrors: string[] = [];
+    page.on("pageerror", (error) => {
+      if (/hydrat|Minified React error #418/i.test(error.message)) {
+        hydrationErrors.push(error.message);
+      }
+    });
+
+    await page.goto(E2E_BASE_URL);
+    const payload = page.getByRole("region", { name: "Decoded Payload" });
+    const claimsTab = payload.getByRole("tab", { name: /Claims Breakdown/ });
+    await claimsTab.click();
+    await expect(claimsTab).toHaveAttribute("aria-selected", "true");
+
+    await page.reload();
+
+    await expect(claimsTab).toHaveAttribute("aria-selected", "true");
+    const issuedAt = 1516239022;
+    const localDate = await page.evaluate(
+      (timestamp) => new Date(timestamp * 1000).toString(),
+      issuedAt,
+    );
+    await expect(payload).toContainText(`${issuedAt} (${localDate})`);
+    await expect(
+      page.getByText("Signature Verified", { exact: true }),
+    ).toBeVisible();
+    expect(hydrationErrors).toEqual([]);
+  });
+});
+
 test.describe("Can generate JWT examples", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(E2E_BASE_URL);

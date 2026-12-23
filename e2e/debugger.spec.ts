@@ -8,12 +8,50 @@ import {
   checkPayloadEditorStatusBarMessage,
   E2E_BASE_URL,
   expectToBeNonNull,
+  getDecoderJwtEditorInput,
   getLang,
   hasMlDsaSupport,
   switchToEncoderTab,
 } from "./e2e.utils";
 import { MessageStatusValue, MessageTypeValue } from "./e2e.values";
 import { mlDsaAlgorithms } from "@/features/common/values/jws-alg-header-parameter-values.dictionary";
+
+for (const autofocus of [false, true]) {
+  test(`keeps the Decoder token editable after switching from Encoder (autofocus ${autofocus})`, async ({
+    page,
+  }) => {
+    await page.goto(E2E_BASE_URL);
+    const preference = page.getByRole("checkbox", { name: "Enable auto-focus" });
+    const jwtInput = getDecoderJwtEditorInput(page);
+    await expect(jwtInput).toBeEditable();
+    if (autofocus) {
+      await page.getByText("Enable auto-focus", { exact: true }).click();
+      await expect(preference).toBeChecked();
+    }
+
+    await switchToEncoderTab(page);
+    const encoder = page.getByTestId(dataTestidDictionary.encoder.id);
+    await encoder
+      .getByTestId(dataTestidDictionary.encoder.payloadEditor.id)
+      .filter({ visible: true })
+      .getByRole("textbox")
+      .fill('{"sub":"tab-round-trip"}');
+    const output = encoder
+      .getByTestId(dataTestidDictionary.encoder.jwt.id)
+      .getByRole("textbox");
+    await expect(output).toHaveValue(
+      /^[\w-]+\.eyJzdWIiOiJ0YWItcm91bmQtdHJpcCJ9\.[\w-]+$/,
+    );
+    const token = await output.inputValue();
+
+    await page.getByRole("tab", { name: /Decoder/ }).click();
+    await expect(jwtInput).toBeEditable();
+    await expect(jwtInput).toHaveValue(token);
+    await expect(preference).toBeChecked({ checked: autofocus });
+    await jwtInput.fill("");
+    await expect(jwtInput).toHaveValue("");
+  });
+}
 
 test("Can load decoded header and decoded payload from the JWT Decoder as inputs into the JWT Encoder", async ({
   page,

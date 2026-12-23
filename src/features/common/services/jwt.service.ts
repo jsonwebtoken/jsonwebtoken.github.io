@@ -23,6 +23,7 @@ import {
   type JWK,
 } from "jose";
 import nodeForge from "node-forge";
+import { z } from "zod";
 import {
   extractSingleJwk,
   validateJwksInput,
@@ -201,7 +202,7 @@ export const getValidatedEncoderHeader = (
   const headerWarnings: string[] = [];
 
   if (!jwtHeaderParseResult.success) {
-    const { fieldErrors } = jwtHeaderParseResult.error.flatten();
+    const { fieldErrors } = z.flattenError(jwtHeaderParseResult.error);
 
     return err({
       headerErrors: fieldErrors.alg ? [...fieldErrors.alg] : [],
@@ -236,7 +237,7 @@ export const getValidatedDecoderHeader = (
   const headerWarnings: string[] = [];
 
   if (!jwtHeaderParseResult.success) {
-    const { fieldErrors } = jwtHeaderParseResult.error.flatten();
+    const { fieldErrors } = z.flattenError(jwtHeaderParseResult.error);
 
     return err({
       headerErrors: fieldErrors.alg ? [...fieldErrors.alg] : [],
